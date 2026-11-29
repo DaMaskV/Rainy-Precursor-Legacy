@@ -26,7 +26,7 @@ The choice is saved between sessions. Existing weather preferences remain suppor
 
 ## Regions and compatibility
 
-Geyser Rock, Sandover Village, Sentinel Beach, Forbidden Jungle, Misty Island, Fire Canyon, and Rock Village share the weather timeline. Rock Village retains its original lightning/thunder behavior and weather-aware fog. Boggy Swamp retains its native weather; Lost Precursor City remains excluded. Geyser Rock has limited storm effects, and Forbidden Jungle's temple retains time without outdoor rain. Some indoor rain particles may still appear at particular spots or camera angles.
+Geyser Rock, Sandover Village, Sentinel Beach, Forbidden Jungle, Misty Island, Fire Canyon, Rock Village, Precursor Basin, and the final boss arena share the weather timeline. Rain continues during supported outdoor cinematics; the final boss retains its scripted atmosphere. Rock Village retains its original lightning/thunder behavior and weather-aware fog. Boggy Swamp retains its native weather; Lost Precursor City remains excluded. Geyser Rock has limited storm effects, and Forbidden Jungle's temple retains time without outdoor rain. Some indoor rain particles may still appear at particular spots or camera angles.
 
 Rainy Weather menu strings are supplied for the game's **23 configured language slots**, including 21 additional non-English locales. Not every translation has undergone native-speaker review or full in-game glyph/layout verification; corrections are welcome.
 

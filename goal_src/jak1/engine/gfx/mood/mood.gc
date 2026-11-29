@@ -273,7 +273,9 @@
                (= (-> *target* current-level name) 'training)
                (= (-> *target* current-level name) 'misty)
                (= (-> *target* current-level name) 'village2)
-                (= (-> *target* current-level name) 'firecanyon))) #t #f))
+                (= (-> *target* current-level name) 'firecanyon)
+                (= (-> *target* current-level name) 'rolling)
+                (= (-> *target* current-level name) 'finalboss))) #t #f))
 
 (defun rainy-p14-outdoors? ()
   (or (rainy-sandover?) (rainy-p14-early-outdoors?)))
@@ -284,19 +286,21 @@
            (= (-> *target* current-level status) 'active)
            (= (-> *target* current-level name) 'jungleb)) #t #f))
 
-;; PRIVATE EXPERIMENT: outdoor Forbidden Jungle movies only. The opening
-;; cinematic and other regions continue to follow the v1.3.0 movie exclusion.
-;; This does not prove target-powerup-process is active during a cutscene.
-(defun rainy-jungle-cinematic-test? ()
+;; Keep Rainy precipitation during cinematics in all supported outdoor areas.
+;; Only continue rain that was already eligible during normal gameplay. This
+;; excludes the opening cinematic and movies entered from unsupported regions.
+;; Existing camera/roof particle handling remains unchanged.
+(defun rainy-outdoor-cinematic? ()
   (and (movie?)
-       (rainy-p14-early-outdoors?)
-       (= (-> *target* current-level name) 'jungle)))
+       (rainy-p14-outdoors?)
+       (or *rainy-eligible-last*
+           (= (-> *target* current-level name) 'finalboss))))
 
 (defun rainy-gameplay? ()
   (and (= *master-mode* 'game)
        (or (rainy-p14-outdoors?) (rainy-p14-temple?))
        (not (or (paused?) *weather-off*))
-       (or (not (movie?)) (rainy-jungle-cinematic-test?))))
+       (or (not (movie?)) (rainy-outdoor-cinematic?))))
 
 (defun rainy-frame-update ()
   ;; One call site, additionally guarded against repeated draws in one frame.
@@ -957,7 +961,7 @@
   ;; The Legacy dispatch below and native lightning effects remain unchanged.
   (when (and (= *rainy-mode* 'dynamic)
              (or (= ctx *village1-mood*) (= ctx *beach-mood*) (= ctx *jungle-mood*)
-                 (= ctx *training-mood*) (= ctx *misty-mood*) (= ctx *village2-mood*)))
+                 (= ctx *training-mood*) (= ctx *misty-mood*) (= ctx *village2-mood*) (= ctx *rolling-mood*)))
     (let ((eligible (and (!= *rainy-preset* 0)
                          (rainy-gameplay?) (rainy-p14-outdoors?)
                          (>= *rainy-cloud* 0.95) (or (= *rainy-preset* 5) (> *rainy-exposure* 0.0)))))
@@ -972,7 +976,7 @@
   (when (or (= *rainy-mode* 'legacy)
             (not (or (= ctx *village1-mood*) (= ctx *beach-mood*)
                      (= ctx *jungle-mood*) (= ctx *training-mood*)
-                     (= ctx *misty-mood*) (= ctx *village2-mood*) (rainy-sandover?)))
+                     (= ctx *misty-mood*) (= ctx *village2-mood*) (= ctx *rolling-mood*) (rainy-sandover?)))
             (and (!= *rainy-preset* 0)
                  (rainy-gameplay?) (rainy-p14-outdoors?)
                  (>= *rainy-cloud* 0.95) (or (= *rainy-preset* 5) (> *rainy-exposure* 0.0))))
@@ -1595,6 +1599,21 @@
 
 (defun update-mood-rolling ((arg0 mood-context) (arg1 float) (arg2 int))
   (update-mood-fog arg0 arg1)
+  ;; Keep Precursor Basin's original sky, racing lights, and background effects.
+  ;; Apply Rainy's storm-driven fog without rewriting the native mood tables.
+  (when (and (= *rainy-mode* 'dynamic) (= arg0 *rolling-mood*)
+             (rainy-gameplay?) (> *rainy-fog* 0.0))
+    (update-mood-fog *rainy-storm-mood* arg1)
+    (vector4-lerp! (-> arg0 current-fog fog-color)
+                   (-> arg0 current-fog fog-color)
+                   (-> *rainy-storm-mood* current-fog fog-color) *rainy-fog*)
+    (vector4-lerp! (-> arg0 current-fog fog-dists)
+                   (-> arg0 current-fog fog-dists)
+                   (-> *rainy-storm-mood* current-fog fog-dists) *rainy-fog*)
+    (vector4-lerp! (-> arg0 current-fog erase-color)
+                   (-> arg0 current-fog erase-color)
+                   (-> *rainy-storm-mood* current-fog erase-color) *rainy-fog*))
+  (rainy-universal-fog-reduce arg0)
   (update-mood-sky-texture arg0 arg1)
   (clear-mood-times arg0)
   (update-mood-palette arg0 arg1 arg2)
@@ -2189,6 +2208,7 @@
                  (set! (-> a0-58 direction w) 1.0))
                (set-vector! (-> v1-81 0 dir2 color) 1.0 0.8 2.0 1.0)
                (set! (-> v1-81 0 dir2 levels x) f0-45))))))))
+  (rainy-universal-fog-reduce arg0)
   (update-mood-itimes arg0)
   (none))
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 (2026-11-29)
+
+- Fixed rain disappearing during outdoor cinematics across supported regions.
+- Added weather support to Precursor Basin.
+- Added rain to the final boss arena.
+
 ## 1.4.0 (2026-11-22)
 
 - Added rainfall to Fire Canyon.
